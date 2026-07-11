@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14304a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Week 1">
+<title>Week 1 — Build the Menu</title>
+<style>
+:root{
+  --navy:#14304a; --navy2:#1d4468; --ink:#23282e; --mute:#5d6b78;
+  --line:#e1e8ee; --bg:#f4f6f8; --card:#fff;
+  --green:#2f7a4f; --greenbg:#eef8f2; --red:#b5451b; --redbg:#fdf1eb;
+  --blue:#4a7ba0; --bluebg:#eef3f7;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.62;font-size:16px}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;z-index:200;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px}
+#login .lb{background:#fff;border-radius:14px;padding:30px 26px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#login .k{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);font-weight:700}
+#login h1{font-size:24px;color:var(--navy);margin:6px 0 4px;line-height:1.2}
+#login p{color:var(--mute);font-size:14px;margin-bottom:20px}
+#login input{width:100%;padding:13px 14px;border:1px solid #cfd8e0;border-radius:9px;font-size:16px;font-family:inherit;margin-bottom:10px}
+#login input:focus{outline:2px solid #6fb3e0;border-color:#6fb3e0}
+#login button{width:100%;padding:13px}
+#lerr{color:var(--red);font-size:13.5px;margin-top:10px;min-height:18px}
+
+/* ---------- shell ---------- */
+.wrap{display:flex;min-height:100vh}
+aside{width:250px;flex-shrink:0;background:var(--navy);color:#cfe2ef;padding:22px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 20px 16px;border-bottom:1px solid #2c5171;margin-bottom:14px}
+.brand .k{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#6fb3e0}
+.brand h1{font-size:19px;color:#fff;margin-top:4px;line-height:1.25}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 20px;color:#b9d4e8;text-decoration:none;font-size:14px;border-left:3px solid transparent;cursor:pointer}
+nav a:hover{background:var(--navy2);color:#fff}
+nav a.on{background:var(--navy2);color:#fff;border-left-color:#6fb3e0;font-weight:600}
+nav a .tick{color:#64d39a;font-size:13px;opacity:0}
+nav a.done .tick{opacity:1}
+.locked{padding:0 20px;margin-top:18px}
+.locked .lt{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#5f89a8;margin-bottom:8px}
+.locked .w{font-size:12.5px;color:#547c9a;padding:4px 0}
+.prog{padding:14px 20px 0;margin-top:16px;border-top:1px solid #2c5171}
+.prog .pt{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#6fb3e0;margin-bottom:7px}
+.bar{height:6px;background:#0d2136;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:#4bb07c;width:0%;transition:width .35s}
+.prog .pn{font-size:12px;color:#8fb4cd;margin-top:6px}
+.prog .reset{background:none;border:0;color:#5f89a8;font-size:11px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+.prog .reset:hover{color:#b9d4e8;background:none}
+
+main{flex:1;padding:32px 36px 120px;max-width:920px}
+section{display:none}
+section.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h2{font-size:27px;color:var(--navy);margin-bottom:4px;line-height:1.25}
+.lede{color:var(--mute);font-size:15px;margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+h3{font-size:18px;color:#1c4468;margin:28px 0 8px}
+h4{font-size:15px;margin:16px 0 5px}
+p{margin-bottom:12px}
+ul,ol{margin:0 0 13px 20px}li{margin-bottom:6px}
+em{color:#3c4a57}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+.box{border-left:4px solid var(--navy);background:var(--bluebg);padding:14px 17px;border-radius:0 8px 8px 0;margin:18px 0}
+.box .lb{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--blue);margin-bottom:5px}
+.box p:last-child{margin-bottom:0}
+.warn{border-left-color:var(--red);background:var(--redbg)}.warn .lb{color:var(--red)}
+.good{border-left-color:var(--green);background:var(--greenbg)}.good .lb{color:var(--green)}
+.rule{background:var(--navy);color:#fff;padding:17px 19px;border-radius:10px;margin:20px 0}
+.rule .lb{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:#7fb6dd;font-weight:700;margin-bottom:6px}
+.rule p{font-size:17px;margin-bottom:6px}
+.rule p:last-child{margin-bottom:0;font-size:14.5px;color:#c5d9e8}
+
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-size:13px}
+td{padding:9px 11px;border-bottom:1px solid #e6ebf0;vertical-align:top}
+tr:nth-child(even) td{background:#f8fafb}
+
+.uc{border:1px solid #dde4ea;border-radius:10px;padding:17px 19px;margin-bottom:13px;background:#fff}
+.uch{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eef2f5;padding-bottom:10px;margin-bottom:11px}
+.uch b{font-size:17px;color:var(--navy)}
+.tag{font-size:10px;font-weight:700;letter-spacing:.6px;padding:3px 8px;border-radius:5px;text-transform:uppercase;white-space:nowrap}
+.t1{background:#d9f0e2;color:#1f6340}.t2{background:#e0eaf3;color:#2b5b85}.t3{background:#fbe2d8;color:#a03d17}
+.uc dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#7c8ea0;font-weight:700;margin-top:10px}
+.uc dd{margin-left:0}
+.eg{background:#f5f8fa;border-left:3px solid #a8c3d6;padding:12px 14px;margin-top:12px;font-size:14px;border-radius:0 6px 6px 0}
+
+button{background:var(--navy);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+button:hover{background:var(--navy2)}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:#fff;color:var(--mute);border:1px solid #cfd8e0}
+button.ghost:hover{background:#f2f5f7}
+
+/* ---------- exercise ---------- */
+.ex{border:2px solid var(--navy);border-radius:12px;overflow:hidden;margin:22px 0;background:#fff}
+.exh{background:var(--navy);color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.exh .l{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#7fb6dd;font-weight:700}
+.exh b{display:block;font-size:16.5px;margin-top:2px}
+.exh .st{font-size:11px;font-weight:700;padding:4px 9px;border-radius:12px;background:#0d2136;color:#8fb4cd;white-space:nowrap}
+.exh .st.pass{background:#1f6340;color:#c8f2da}
+.exb{padding:18px}
+.exb textarea{width:100%;min-height:150px;padding:12px 14px;border:1px solid #cfd8e0;border-radius:9px;font-size:15px;font-family:inherit;line-height:1.6;resize:vertical}
+.exb textarea:focus{outline:2px solid #6fb3e0;border-color:#6fb3e0}
+.exb .hint{font-size:13.5px;color:var(--mute);margin-bottom:11px}
+.exf{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.exf .saved{font-size:12.5px;color:var(--green)}
+.fb{margin-top:16px;border-radius:9px;padding:15px 17px;font-size:14.5px;white-space:pre-wrap;line-height:1.6;border:1px solid var(--line);background:#f8fafb}
+.fb.strong{background:var(--greenbg);border-color:#bfe3cd}
+.fb.nearly{background:#fff8ec;border-color:#f0dcb4}
+.fb.needs{background:var(--redbg);border-color:#f0c4ae}
+.fb .vh{font-weight:700;font-size:15px;margin-bottom:8px;display:block}
+
+/* ---------- calculator ---------- */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.fld input{width:100%;padding:10px 12px;border:1px solid #cfd8e0;border-radius:8px;font-size:16px;font-family:inherit}
+.fld input:focus{outline:2px solid #6fb3e0;border-color:#6fb3e0}
+.out{background:var(--navy);color:#fff;border-radius:10px;padding:17px 19px;margin-top:18px}
+.out .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:14.5px;border-bottom:1px solid #2c5171}
+.out .row:last-child{border-bottom:0}
+.out .row.big{font-size:18px;font-weight:700;padding-top:11px}
+.out .row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl{color:#64d39a}.bad{color:#ff9d7a}
+
+/* ---------- workflow log ---------- */
+.wf-add{display:grid;grid-template-columns:1fr 1fr 110px 1fr auto;gap:9px;align-items:end;margin-bottom:15px}
+.wf-add input,.wf-add select{padding:9px 10px;border:1px solid #cfd8e0;border-radius:8px;font-size:15px;font-family:inherit;width:100%}
+.wf-add label{display:block;font-size:11.5px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.wf-count{font-size:13.5px;color:var(--mute);margin-bottom:11px}
+.wf-count b{color:var(--navy);font-size:17px}
+.wf-row{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef2f5;font-size:14px}
+.wf-row .n{background:var(--bluebg);color:var(--navy);font-weight:700;width:27px;height:27px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.wf-row .b{flex:1;min-width:0}
+.wf-row .sub{color:var(--mute);font-size:13px}
+.wf-row .cat{font-size:11px;color:var(--blue);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.wf-row .x{color:var(--red);background:none;border:0;font-size:18px;padding:0 5px;cursor:pointer}
+.wf-row .x:hover{background:none}
+.empty{color:#8a97a3;font-style:italic;padding:15px 0}
+
+/* ---------- checklist ---------- */
+.ck{list-style:none;margin-left:0}
+.ck li{display:flex;gap:11px;align-items:flex-start;padding:8px 0}
+.ck input{margin-top:5px;width:17px;height:17px;cursor:pointer;flex-shrink:0;accent-color:var(--green)}
+.ck label{cursor:pointer}
+.ck input:checked+label{color:#8a97a3;text-decoration:line-through}
+
+/* ---------- mentor ---------- */
+.mbtn{position:fixed;bottom:calc(22px + var(--safe-b));right:22px;z-index:60;background:var(--navy);color:#fff;border-radius:30px;padding:14px 22px;box-shadow:0 6px 22px rgba(20,48,74,.34);font-weight:600;font-size:14.5px}
+.mentor{position:fixed;bottom:0;right:0;z-index:70;width:430px;max-width:100%;height:600px;max-height:88vh;background:#fff;border:1px solid #dde4ea;border-radius:14px 0 0 0;box-shadow:-8px -8px 34px rgba(20,48,74,.16);display:none;flex-direction:column;overflow:hidden}
+.mentor.on{display:flex}
+.mh{background:var(--navy);color:#fff;padding:14px 17px;display:flex;justify-content:space-between;align-items:center}
+.mh b{font-size:15px}.mh small{display:block;color:#8fb4cd;font-size:11.5px}
+.mh .hb{display:flex;gap:4px}
+.mh button{background:none;padding:2px 7px;font-size:19px;line-height:1;color:#8fb4cd}
+.mh button:hover{background:rgba(255,255,255,.1);color:#fff}
+.mbody{flex:1;overflow-y:auto;padding:15px 17px;background:#f8fafb;-webkit-overflow-scrolling:touch}
+.msg{margin-bottom:13px;font-size:14.5px;line-height:1.58}
+.msg.u{text-align:right}
+.msg.u span{background:var(--navy);color:#fff;padding:9px 13px;border-radius:13px 13px 4px 13px;display:inline-block;max-width:86%;text-align:left}
+.msg.a span{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:13px 13px 13px 4px;display:inline-block;max-width:93%;white-space:pre-wrap}
+.msg.a.err span{background:var(--redbg);border-color:#f0c4ae;color:#8f3714}
+.sug{padding:0 17px 11px;background:#f8fafb;display:flex;gap:6px;flex-wrap:wrap}
+.sug button{background:#fff;color:var(--navy);border:1px solid #cfd8e0;font-size:12.5px;padding:6px 11px;border-radius:15px;font-weight:500}
+.sug button:hover{background:var(--bluebg)}
+.mf{padding:12px 14px calc(12px + var(--safe-b));border-top:1px solid #e6ebf0;display:flex;gap:8px;background:#fff}
+.mf input{flex:1;padding:11px 14px;border:1px solid #cfd8e0;border-radius:22px;font-size:16px;font-family:inherit}
+.mf input:focus{outline:2px solid #6fb3e0;border-color:#6fb3e0}
+.mf button{border-radius:22px;padding:11px 17px}
+.dots span{display:inline-block;width:6px;height:6px;background:#a8b6c2;border-radius:50%;margin-right:4px;animation:bl 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.cursor{display:inline-block;width:7px;height:15px;background:var(--navy);vertical-align:-2px;animation:bl 1s infinite}
+
+/* ---------- mobile ---------- */
+.mnav{display:none}
+@media (max-width:860px){
+  .wrap{flex-direction:column}
+  aside{display:none}
+  .mnav{display:flex;position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;padding:11px 14px;align-items:center;gap:11px}
+  .mnav select{flex:1;padding:9px 11px;border-radius:8px;border:0;font-size:15px;font-family:inherit;background:#1d4468;color:#fff;font-weight:600}
+  .mnav .mp{font-size:12px;color:#8fb4cd;white-space:nowrap}
+  main{padding:20px 16px 110px;max-width:100%}
+  h2{font-size:23px}
+  .calc,.wf-add{grid-template-columns:1fr}
+  .mentor{width:100%;height:100%;max-height:100%;border-radius:0;top:0;bottom:0}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+  .mbtn{bottom:calc(18px + var(--safe-b));right:16px;padding:13px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lb">
+    <div class="k">The Business Roadmap</div>
+    <h1>Week 1 — Build the Menu</h1>
+    <p>Enter your password to continue.</p>
+    <form id="lform">
+      <input type="password" id="lpw" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" id="lgo">Sign in</button>
+    </form>
+    <div id="lerr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="visibility:hidden">
+
+<div class="mnav">
+  <select id="msel"></select>
+  <span class="mp" id="mprog">0/5</span>
+</div>
+
+<aside>
+  <div class="brand">
+    <div class="k">The Business Roadmap</div>
+    <h1>Week 1<br>Build the Menu</h1>
+  </div>
+  <nav id="nav"></nav>
+  <div class="locked">
+    <div class="lt">Coming next</div>
+    <div class="w">Week 2 · Learn Discovery</div>
+    <div class="w">Week 3 · Run the Conversations</div>
+    <div class="w">Week 4 · Offer and Pricing</div>
+    <div class="w">Week 5 · Sell It</div>
+    <div class="w">Week 6 · Deliver and Systemise</div>
+  </div>
+  <div class="prog">
+    <div class="pt">Week 1 progress</div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="pn" id="ptxt">0 of 5 done</div>
+    <button class="reset" id="reset">Reset my progress</button>
+  </div>
+</aside>
+
+<main>
+
+<section id="s1" class="on">
+  <h2>What this week is really about</h2>
+  <div class="lede">About 5 hours. Cost £0. You are playing the Entrepreneur, not the Technician.</div>
+  <p>Imagine you open a restaurant. You are a brilliant cook. You can make anything.</p>
+  <p>A customer sits down and says: <em>"What have you got?"</em></p>
+  <p>And you say: <em>"Well... what do you want?"</em></p>
+  <p>They will get up and leave. Not because you are a bad cook. Because you have no menu. You have given them nothing to react to, nothing to choose from, and no reason to trust that you have done this before.</p>
+  <p>This is exactly what happens when you walk into a business and say <em>"I do AI automation."</em> The owner has no idea what that means, no idea what it would cost, and no idea whether it applies to them. They nod politely and you never hear from them again.</p>
+  <div class="rule">
+    <div class="lb">The point of Week 1</div>
+    <p>You cannot take an order from an empty menu.</p>
+    <p>By Friday you will know exactly what you can offer, who tends to buy it, and roughly what it is worth to them in pounds.</p>
+  </div>
+  <h3>Why you must not skip this and go straight to learning tools</h3>
+  <p>You already know how to build. That is not your problem. Your problem is that you do not yet know <strong>what is worth building</strong>, or <strong>who will pay for it</strong>.</p>
+  <p>Spending this week learning another tool would feel productive. It is not. It is the comfortable thing, and comfortable is how people spend two years learning and zero years earning.</p>
+  <div class="box warn">
+    <div class="lb">Watch for this</div>
+    <p>Some time this week you will feel a strong pull to go and learn one more tool "just to be ready". That pull is fear dressed up as diligence. Notice it, name it, and carry on with the menu.</p>
+  </div>
+  <div class="box">
+    <div class="lb">How to use this site</div>
+    <p>There are <b>four exercises</b>. Your mentor marks each one and tells you honestly whether it passes. Nothing gets a pass because you tried hard.</p>
+    <p>The <b>Ask your mentor</b> button, bottom right, is there the whole way through. Use it. Argue with it. That is worth more than nodding along.</p>
+  </div>
+</section>
+
+<section id="s2">
+  <h2>How to spot work that can be automated</h2>
+  <div class="lede">Once you have this eye, you will see these jobs everywhere.</div>
+  <p>You are hunting for a job with <strong>all four</strong> of these signs.</p>
+  <table>
+    <tr><th>Sign</th><th>What it means</th><th>Ask yourself</th></tr>
+    <tr><td><b>High frequency</b></td><td>It happens every day or every week, not once a year.</td><td>How many times a week does this happen?</td></tr>
+    <tr><td><b>High manual effort</b></td><td>A human is doing it by hand right now, and it is boring them.</td><td>Who is doing this, and how many hours does it eat?</td></tr>
+    <tr><td><b>Low judgement</b></td><td>It follows rules. It does not need wisdom, taste, or a difficult decision.</td><td>Could a sensible new starter be taught this in a day?</td></tr>
+    <tr><td><b>Structured input</b></td><td>The information arrives in a predictable shape: a form, an invoice, an email, a spreadsheet row.</td><td>Does the same kind of thing arrive each time?</td></tr>
+  </table>
+  <h3>Good and bad, side by side</h3>
+  <table>
+    <tr><th>&#10003; Automate this</th><th>&#10007; Do not automate this</th></tr>
+    <tr><td>Typing 200 supplier invoices a week into Sage by hand</td><td>Deciding whether to fire an underperforming employee</td></tr>
+    <tr><td>Copying applicant details from CVs into a spreadsheet</td><td>Choosing which of two final candidates to hire</td></tr>
+    <tr><td>Sending the same five follow-up emails to every enquiry</td><td>Writing a delicate email to an angry customer threatening to sue</td></tr>
+    <tr><td>Pulling last month's numbers into the same report, every month</td><td>Setting next year's strategy from those numbers</td></tr>
+    <tr><td>Answering "what is our sick leave policy?" for the hundredth time</td><td>Deciding whether to change the sick leave policy</td></tr>
+  </table>
+  <div class="box">
+    <div class="lb">The simple test</div>
+    <p>Boring, repetitive, and someone hates doing it, you can probably automate it.</p>
+    <p>Interesting, rare, and it needs a person to <em>decide</em> something, leave it alone.</p>
+  </div>
+  <div class="box warn">
+    <div class="lb">The fifth sign, and it is the one that gets missed</div>
+    <p><b>The problem has to be big enough to be worth fixing.</b> A job that wastes 2 hours a week costs about £2,400 a year. You cannot build a consultancy on that, because your fee would eat the whole saving.</p>
+    <p>Rule of thumb: <b>hunt for problems worth £15,000 a year or more.</b> Below about £10,000 a year the numbers stop working. Section 6 shows you exactly why.</p>
+  </div>
+
+  <div class="ex" data-ex="signs">
+    <div class="exh">
+      <div><span class="l">Exercise 1</span><b>The four signs</b></div>
+      <span class="st">Not started</span>
+    </div>
+    <div class="exb">
+      <p class="hint">Close this page in your head. From memory, write the four signs of an automatable job, and one line on <b>why each one matters</b>. Not the labels. The reasoning.</p>
+      <textarea placeholder="1. ...&#10;2. ...&#10;3. ...&#10;4. ..."></textarea>
+      <div class="exf">
+        <button class="mark">Mark my answer</button>
+        <button class="ghost save">Save</button>
+        <span class="saved"></span>
+      </div>
+      <div class="fb" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3">
+  <h2>The six things you can sell</h2>
+  <div class="lede">Almost every AI job in the UK SME market is one of these six. This is your menu.</div>
+  <p>Prices are rough guides for a first-time UK consultant. They are not rules. They are there so you have a number in your head instead of a blank.</p>
+
+  <div class="uc">
+    <div class="uch"><b>1. Document processing</b><span class="tag t1">Best place to start</span></div>
+    <dl>
+      <dt>In plain English</dt><dd>A computer reads a document and pulls the useful bits out of it, so a human does not have to type them in.</dd>
+      <dt>Who buys it</dt><dd>Accountants, solicitors, recruiters, insurance brokers, logistics firms, estate agents. Anyone drowning in paperwork.</dd>
+      <dt>Why they pay</dt><dd>Direct saving on wages, and the easiest thing in the world to prove. You can count the invoices. Nobody argues with the maths.</dd>
+      <dt>Rough price</dt><dd>£3,000 to £6,000 build, then £150 to £400 a month.</dd>
+    </dl>
+    <div class="eg"><b>Real example.</b> A 40-person accountancy firm gets around 900 supplier invoices a month. An admin opens each PDF and types supplier, date, amount, VAT and invoice number into their accounts system. About 4 minutes each, so 60 hours a month. She also mistypes roughly 10 of them, each taking someone half an hour to hunt down.<br><br><b>What you build.</b> Invoices land in a shared inbox. The system reads each one, pulls the five fields, writes them into the accounts system. Anything it is unsure about gets flagged for a 5-second human check instead of 4 minutes of typing.</div>
+  </div>
+
+  <div class="uc">
+    <div class="uch"><b>2. Knowledge management</b><span class="tag t2">Solid second</span></div>
+    <dl>
+      <dt>In plain English</dt><dd>A chatbot over the company's own documents. Staff ask a question in normal language and get an answer, with a link to the document it came from.</dd>
+      <dt>Who buys it</dt><dd>Any firm with 50 or more staff and a messy shared drive. Which is nearly all of them.</dd>
+      <dt>Why they pay</dt><dd>Staff waste hours hunting for things. New starters ask the same questions for months.</dd>
+      <dt>Rough price</dt><dd>£4,000 to £8,000 build, then £300 to £600 a month.</dd>
+      <dt>The catch</dt><dd>The saving is real but <em>soft</em>. "Staff waste less time looking for things" is much harder to put a number on than "she types 900 fewer invoices". That makes it a harder first sale.</dd>
+    </dl>
+    <div class="eg"><b>Real example.</b> A 90-person engineering firm has 15 years of policies spread across a shared drive, an old intranet, and 40 PDFs someone once emailed round. Engineers ring the office manager to ask, and she goes and looks.<br><br><b>What you build.</b> A chat box on their intranet. "What is the sign-off process for a change over £10k?" gets the answer plus a link to the actual policy, in three seconds.</div>
+  </div>
+
+  <div class="uc">
+    <div class="uch"><b>3. Customer support</b><span class="tag t2">Good, with care</span></div>
+    <dl>
+      <dt>In plain English</dt><dd>The system reads incoming customer messages and writes a draft reply for a human to check and send.</dd>
+      <dt>Who buys it</dt><dd>Online shops, software companies, anyone with a lot of repetitive customer questions.</dd>
+      <dt>Rough price</dt><dd>£3,000 to £8,000, then £300 to £700 a month.</dd>
+      <dt>Important</dt><dd>Always start with <b>"it drafts, a human sends"</b>, never <b>"it replies on its own"</b>. Owners are terrified of a machine saying something stupid to a paying customer, and they are right to be. Drafting removes the fear and still saves most of the time. Move to auto-send later, once they trust it.</dd>
+    </dl>
+    <div class="eg"><b>Real example.</b> An online furniture shop gets 300 emails a week. About 200 are one of five questions: where is my order, can I change delivery, how do I return this, is it in stock, do you deliver to Northern Ireland.<br><br><b>What you build.</b> The system works out which of the five it is, pulls the order details, and writes a ready-to-send reply. The support person reads it and clicks send. Forty seconds becomes five.</div>
+  </div>
+
+  <div class="uc">
+    <div class="uch"><b>4. Data analysis and reporting</b><span class="tag t2">Best for recurring income</span></div>
+    <dl>
+      <dt>In plain English</dt><dd>The monthly report someone currently builds by hand, every month, builds itself.</dd>
+      <dt>Who buys it</dt><dd>Finance and operations teams. Anyone who dreads the last Friday of the month.</dd>
+      <dt>Why they pay</dt><dd>It kills a job that comes back every month, forever. It is also the easiest one to charge a monthly fee for, because the value recurs too.</dd>
+      <dt>Rough price</dt><dd>£2,500 to £5,000, then £250 to £600 a month.</dd>
+    </dl>
+    <div class="eg"><b>Real example.</b> An ops manager spends two full days at the start of every month pulling numbers out of three systems, pasting them into a spreadsheet, and writing a board summary.<br><br><b>What you build.</b> On the 1st, the numbers pull themselves, the spreadsheet fills itself, and a plain-English summary of what changed is drafted for her. Two days becomes an hour of checking.</div>
+  </div>
+
+  <div class="uc">
+    <div class="uch"><b>5. Marketing and content</b><span class="tag t3">Avoid for now</span></div>
+    <dl>
+      <dt>Why to avoid it as your first offer</dt><dd>Three reasons, and they are all fatal. It is <b>crowded</b>, every freelancer on earth offers it. It is <b>cheap</b>, people expect to pay hundreds, not thousands. And every client thinks <b>they could just do it themselves with ChatGPT</b>, so you spend the whole meeting defending your price instead of solving a problem.</dd>
+      <dt>When it becomes fine</dt><dd>Later, as an add-on for a client who already trusts you. Never as the thing that gets you in the door.</dd>
+    </dl>
+  </div>
+
+  <div class="uc">
+    <div class="uch"><b>6. Coding assistants</b><span class="tag t3">Skip</span></div>
+    <dl>
+      <dt>Why to skip it</dt><dd>Engineering teams buy Copilot and Claude Code directly, with a company card, without asking anyone. There is no gap in the middle for you to stand in and get paid.</dd>
+    </dl>
+  </div>
+
+  <div class="box good">
+    <div class="lb">If you only remember one thing</div>
+    <p><b>Start with document processing.</b> Structured input, high frequency, boring work, and money you can count. It is the easiest first sale you will ever make, and a first sale is worth more to you right now than an interesting one.</p>
+  </div>
+
+  <div class="ex" data-ex="pitch">
+    <div class="exh">
+      <div><span class="l">Exercise 2</span><b>The 60-second explanation</b></div>
+      <span class="st">Not started</span>
+    </div>
+    <div class="exb">
+      <p class="hint">Pick <b>one</b> of the six. Explain it to a business owner as if you were sat across a table from them. Under a minute, so roughly 120 to 150 words. <b>Not one technical word.</b> If you write "model", "AI", "RAG", "prompt" or any tool name, you have failed.</p>
+      <textarea placeholder="So, at the moment what happens is..."></textarea>
+      <div class="exf">
+        <button class="mark">Mark my answer</button>
+        <button class="ghost save">Save</button>
+        <span class="saved"></span>
+      </div>
+      <div class="fb" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2>Your main task: read 30 real workflows</h2>
+  <div class="lede">The bulk of your five hours, and the best free education on what businesses actually pay to automate.</div>
+  <p>You are not studying. You are <strong>pattern matching</strong>. You want a gut feel for the shape of this work.</p>
+  <h3>Step by step</h3>
+  <ol>
+    <li>Go to <strong>n8n.io/workflows</strong>. It is a public library of automation templates that real people built and shared. Free, and you do not need an account to browse.</li>
+    <li>Pick a category that sounds like a business you could sell to. Finance, sales, HR, support, operations.</li>
+    <li>Open one. Read what it does. You do not need every technical detail. You need to understand <em>what job it does for a human</em>.</li>
+    <li>Log it below. Four lines, no more.</li>
+    <li>Do this <strong>30 times</strong>. The pattern does not appear at five.</li>
+  </ol>
+  <div class="box">
+    <div class="lb">What "done" feels like</div>
+    <p>By workflow 20 or so, you will start predicting what a template does before you open it. You will start thinking "I know a firm that needs that." That feeling is the entire point of the exercise.</p>
+  </div>
+  <h3>Log your 30</h3>
+  <div class="card">
+    <div class="wf-count"><b id="wfn">0</b> of 30 logged</div>
+    <div class="wf-add">
+      <div><label>What it does</label><input id="wf1" placeholder="Reads CVs, pulls out name, phone, job title"></div>
+      <div><label>Boring job it replaces</label><input id="wf2" placeholder="Recruitment admin copy-pasting"></div>
+      <div><label>Hrs/week saved</label><input id="wf3" placeholder="4-6"></div>
+      <div><label>Category</label>
+        <select id="wf4">
+          <option>Document processing</option>
+          <option>Knowledge management</option>
+          <option>Customer support</option>
+          <option>Data / reporting</option>
+          <option>Marketing / content</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div><button id="wfadd">Add</button></div>
+    </div>
+    <div id="wflist"><div class="empty">Nothing logged yet. Go and open your first template.</div></div>
+  </div>
+  <div class="box good" id="wfdone" style="display:none">
+    <div class="lb">Thirty done</div>
+    <p>Ask your mentor: <b>"I've logged 30 workflows. Here's what I noticed. What am I missing?"</b> Paste your observations in. That conversation is where the pattern turns into a plan.</p>
+  </div>
+</section>
+
+<section id="s5">
+  <h2>Write your menu</h2>
+  <div class="lede">Six pages, one per use case, in your own words.</div>
+  <p>For each of the six, answer these five questions:</p>
+  <ol>
+    <li>What is the problem, described the way <em>the business owner</em> would describe it?</li>
+    <li>Who has this problem?</li>
+    <li>What would I actually build?</li>
+    <li>What does the manual version cost them per year?</li>
+    <li>What would I charge?</li>
+  </ol>
+  <h3>A fully worked example</h3>
+  <div class="card">
+    <h4>Menu item 1 &mdash; Document processing</h4>
+    <p><b>The problem, in their words:</b><br>"Sarah spends most of Thursday and Friday typing invoices into Sage. It is the worst job in the office and it is where most of our errors come from. Last year we had to redo a whole VAT return because of a mistyped figure."</p>
+    <p><b>Who has it:</b><br>Accountancy firms, 30 to 80 staff. Also bookkeepers, solicitors doing billing, anyone with a big supplier invoice pile. There are thousands of them and they are easy to find.</p>
+    <p><b>What I would build:</b><br>Invoices land in a shared inbox. The system reads each one, pulls five fields (supplier, date, net, VAT, invoice number), and writes them into their accounts system. Anything it is unsure about gets flagged for a 5-second human check. Everything is logged so they can see what it did and why.</p>
+    <p><b>What the manual version costs them:</b><br>900 invoices a month at 4 minutes each = 60 hours a month = <b>720 hours a year</b>.<br>Sarah is on £30,000. Her real cost, once you add employer's NI, pension and overheads, is about £23 an hour.<br>720 &times; £23 = <b>£16,500 a year in wages alone.</b><br>Plus around 10 typing errors a month, 30 minutes each to find and fix, which is another <b>£1,400 a year</b>, before you count the VAT return they had to redo.<br><b>Total: roughly £18,000 a year, every year.</b></p>
+    <p><b>What I would charge:</b><br>£4,500 to build, then £200 a month.<br>Even after a conservative haircut they keep over £10,000 a year, and the build fee pays back in about five months. That is an easy yes.</p>
+  </div>
+  <div class="box good">
+    <div class="lb">Notice what that example is not</div>
+    <p>Not one word about embeddings, language models, prompts, or which tool you would use. The buyer does not care and will not understand. They care about Sarah, Thursday afternoons, and eighteen thousand pounds.</p>
+    <p>Write your whole menu like that.</p>
+  </div>
+  <div class="box warn">
+    <div class="lb">Why this example uses a 40-person firm, not a 20-person one</div>
+    <p>I first wrote this with a smaller firm doing 400 invoices a month. Then I put the numbers through the calculator in Section 6 and the deal fell apart, because the monthly fee ate most of the saving.</p>
+    <p>That is the lesson, and it is worth more than the example: <b>run your own numbers before you believe your own pitch.</b> Small problems cannot carry consultancy fees.</p>
+  </div>
+
+  <div class="ex" data-ex="menu">
+    <div class="exh">
+      <div><span class="l">Exercise 3</span><b>Write one menu page</b></div>
+      <span class="st">Not started</span>
+    </div>
+    <div class="exb">
+      <p class="hint">Write <b>one</b> menu page, following the example above. All five questions answered. It must contain a real pound figure with the arithmetic shown, and zero jargon. Your mentor will mark it hard on both.</p>
+      <textarea placeholder="The problem, in their words:&#10;&#10;Who has it:&#10;&#10;What I would build:&#10;&#10;What the manual version costs them:&#10;&#10;What I would charge:"></textarea>
+      <div class="exf">
+        <button class="mark">Mark my answer</button>
+        <button class="ghost save">Save</button>
+        <span class="saved"></span>
+      </div>
+      <div class="fb" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s6">
+  <h2>ROI calculator</h2>
+  <div class="lede">Decision-makers do not buy AI. They buy a number. Learn to produce it on the spot.</div>
+  <p>Open this <strong>during</strong> the meeting and fill it in with their numbers, in front of them. It is a sales tool disguised as a maths tool. They watch their own problem turn into a figure, and that does more selling than any deck.</p>
+  <div class="card">
+    <div class="calc">
+      <div class="fld"><label>Salary of the person doing the task (£/year)</label><input type="number" id="c1" value="30000"></div>
+      <div class="fld"><label>Hours a week they spend on it</label><input type="number" id="c2" value="14" step="0.5"></div>
+      <div class="fld"><label>Mistakes per month</label><input type="number" id="c3" value="10"></div>
+      <div class="fld"><label>Minutes to find and fix each mistake</label><input type="number" id="c4" value="30"></div>
+      <div class="fld"><label>Your build price (£)</label><input type="number" id="c5" value="4500"></div>
+      <div class="fld"><label>Your monthly fee (£)</label><input type="number" id="c6" value="200"></div>
+    </div>
+    <div class="out">
+      <div class="row"><span>Their real cost per hour (salary &times; 1.3 &divide; 1,700)</span><span id="o1">&mdash;</span></div>
+      <div class="row"><span>Annual wage cost of the task</span><span id="o2">&mdash;</span></div>
+      <div class="row"><span>Annual cost of mistakes</span><span id="o3">&mdash;</span></div>
+      <div class="row"><span>Total annual cost of the problem</span><span id="o4">&mdash;</span></div>
+      <div class="row"><span>Conservative saving (70%, always haircut what they tell you)</span><span id="o5">&mdash;</span></div>
+      <div class="row"><span>Your retainer, per year</span><span id="o9">&mdash;</span></div>
+      <div class="row big"><span>Net saving they keep, every year</span><span class="hl" id="o8">&mdash;</span></div>
+      <div class="row big"><span>Payback on your build fee</span><span class="hl" id="o6">&mdash;</span></div>
+      <div class="row"><span>Year 1 net benefit (after build fee and retainer)</span><span id="o7">&mdash;</span></div>
+    </div>
+    <div class="box warn" id="feewarn" style="display:none">
+      <div class="lb" id="feewarnlb">Check this</div>
+      <p id="feewarntxt"></p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="lb">The retainer trap (I got this wrong myself)</div>
+    <p>It is very easy to set a monthly fee that quietly destroys your own business case. £400 a month is £4,800 a year. Against an £8,000 problem, that swallows most of the saving, and the client will work it out before you do.</p>
+    <p><b>Rule of thumb:</b> keep the annual retainer under about a quarter of the annual saving. Try it above. Push the fee up and watch the deal die.</p>
+  </div>
+  <div class="box warn">
+    <div class="lb">The qualification rule this gives you</div>
+    <p>Play with the calculator for two minutes and you will see it: <b>problems worth less than about £10,000 a year cannot carry a consultancy fee.</b> The maths simply does not work.</p>
+    <p>So when you are hunting, do not only ask "can this be automated?". Ask <b>"is this big enough to be worth automating?"</b> That one question will save you months of chasing deals that were never going to close.</p>
+  </div>
+  <div class="box">
+    <div class="lb">The line that closes</div>
+    <p>"So the problem costs you about <b>£X</b> a year. Fixing it costs <b>£Y</b>, once. You are back in profit inside <b>Z months</b>, and after that you keep <b>£N</b> a year, every year."</p>
+  </div>
+
+  <div class="ex" data-ex="qualify">
+    <div class="exh">
+      <div><span class="l">Exercise 4</span><b>Qualify a real deal</b></div>
+      <span class="st">Not started</span>
+    </div>
+    <div class="exb">
+      <p class="hint"><b>The scenario.</b> A letting agent with 12 staff tells you: "Our property manager spends about a day a week chasing contractors and updating the maintenance spreadsheet. She's on £28,000. We probably mess up two or three jobs a month and it costs us maybe an hour each time sorting it out."<br><br>Work it out. Is this a deal worth chasing? What would you charge, build fee and retainer? <b>Show your arithmetic.</b> Use the calculator above.</p>
+      <textarea placeholder="Loaded hourly cost = ...&#10;Annual cost of the problem = ...&#10;Go or no-go, and why:&#10;My price:"></textarea>
+      <div class="exf">
+        <button class="mark">Mark my answer</button>
+        <button class="ghost save">Save</button>
+        <span class="saved"></span>
+      </div>
+      <div class="fb" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2>Your week, hour by hour</h2>
+  <div class="lede">Five hours. Four sessions. Then you are ready for Week 2.</div>
+  <table>
+    <tr><th>Session</th><th>Time</th><th>What you do</th></tr>
+    <tr><td><b>1</b></td><td>1 hour</td><td>Read sections 1 to 3. Do Exercises 1 and 2.</td></tr>
+    <tr><td><b>2</b></td><td>1.5 hrs</td><td>n8n templates 1 to 15. Log each one in Section 4.</td></tr>
+    <tr><td><b>3</b></td><td>1.5 hrs</td><td>n8n templates 16 to 30. Log each one.</td></tr>
+    <tr><td><b>4</b></td><td>1 hour</td><td>Write your six menu pages. Do Exercises 3 and 4.</td></tr>
+  </table>
+  <h3>Finish-the-week checklist</h3>
+  <div class="card">
+    <ul class="ck" id="ck">
+      <li><input type="checkbox" id="k1"><label for="k1">I can name the four signs of an automatable job from memory. <em>(Exercise 1 passed)</em></label></li>
+      <li><input type="checkbox" id="k2"><label for="k2">I have read and logged 30 real workflows.</label></li>
+      <li><input type="checkbox" id="k3"><label for="k3">I have written six menu pages, in my own words. <em>(Exercise 3 passed)</em></label></li>
+      <li><input type="checkbox" id="k4"><label for="k4">Every menu page has a <b>pound figure</b> on it. Not "saves time", an actual number.</label></li>
+      <li><input type="checkbox" id="k5"><label for="k5">I could explain any one of the six to a business owner, out loud, in under a minute, with no technical words. <em>(Exercise 2 passed)</em></label></li>
+    </ul>
+  </div>
+  <div class="box warn">
+    <div class="lb">Do NOT do these things this week</div>
+    <p><b>Do not build anything.</b> Not a demo, not a proof of concept. There is no client and no problem yet, so anything you build is a guess.</p>
+    <p><b>Do not choose your niche yet.</b> That happens in Week 3, and it must come from real conversations, not a guess you make on your sofa in Week 1. If you pick now, you will spend Week 3 quietly looking for evidence that you were right, instead of listening.</p>
+    <p><b>Do not learn a new tool.</b> You already build. It is not your bottleneck.</p>
+  </div>
+  <h3>What happens next</h3>
+  <p><strong>Week 2 is "Learn Discovery"</strong>, and it is the most important week of the six. Having a menu is not enough. You need to learn how to sit down with a business owner and find the problem quietly costing them real money, without them lying to you to be polite. And they will lie to you to be polite. Almost everyone does.</p>
+  <div class="box good">
+    <div class="lb">Order this now, so it arrives in time</div>
+    <p><b>The Mom Test</b> by Rob Fitzpatrick. About £10. 130 pages. Two evenings. It is the best ten pounds you will spend on this whole project.</p>
+  </div>
+  <div class="rule">
+    <div class="lb">The rule that governs everything</div>
+    <p>From Week 2 onwards, you should be talking to real business owners every single week.</p>
+    <p>If you reach Week 6 having only read things, this has failed, no matter how good your notes are.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<button class="mbtn" id="mbtn">Ask your mentor</button>
+<div class="mentor" id="mentor">
+  <div class="mh">
+    <div><b>Your mentor</b><small id="msub">Ask anything. Argue with me.</small></div>
+    <div class="hb">
+      <button id="mclear" title="Clear conversation">&#8635;</button>
+      <button id="mclose" title="Close">&times;</button>
+    </div>
+  </div>
+  <div class="mbody" id="mbody"></div>
+  <div class="sug" id="sug"></div>
+  <div class="mf">
+    <input id="min" placeholder="Ask a question..." autocomplete="off" enterkeyhint="send">
+    <button id="msend">Send</button>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+var SECTIONS = [
+  ['s1', '1. What this week is about'],
+  ['s2', '2. Spotting automatable work'],
+  ['s3', '3. The six things you can sell'],
+  ['s4', '4. Task: read 30 workflows'],
+  ['s5', '5. Write your menu'],
+  ['s6', '6. ROI calculator'],
+  ['s7', '7. Your week + checklist']
+];
+
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ---------- state ---------- */
+var KEY = 'w1_v2';
+var st;
+try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+if (!st.wf) st.wf = [];
+if (!st.ck) st.ck = {};
+if (!st.ex) st.ex = {};      // { signs: {answer, verdict, feedback} }
+if (!st.chat) st.chat = [];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+/* ---------- login ---------- */
+var login = $('#login'), app = $('#app');
+
+function showApp() {
+  login.style.display = 'none';
+  app.style.visibility = 'visible';
+  boot();
+}
+
+fetch('/api/me').then(function (r) { return r.json(); }).then(function (d) {
+  if (d && d.authed) showApp();
+  else $('#lpw').focus();
+}).catch(function () { $('#lpw').focus(); });
+
+$('#lform').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = $('#lgo'), err = $('#lerr');
+  btn.disabled = true; btn.textContent = 'Checking...'; err.textContent = '';
+  fetch('/api/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ password: $('#lpw').value })
+  }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (res) {
+      if (res.ok) { showApp(); return; }
+      err.textContent = (res.d && res.d.error) || 'Wrong password.';
+      btn.disabled = false; btn.textContent = 'Sign in';
+    })
+    .catch(function () {
+      err.textContent = 'Could not reach the server.';
+      btn.disabled = false; btn.textContent = 'Sign in';
+    });
+});
+
+/* ---------- nav ---------- */
+function buildNav() {
+  var nav = $('#nav'), sel = $('#msel');
+  nav.innerHTML = '';
+  sel.innerHTML = '';
+  SECTIONS.forEach(function (s, i) {
+    var a = document.createElement('a');
+    a.dataset.s = s[0];
+    a.innerHTML = '<span>' + s[1] + '</span><span class="tick">&#10003;</span>';
+    if (i === 0) a.className = 'on';
+    a.addEventListener('click', function () { go(s[0]); });
+    nav.appendChild(a);
+    var o = document.createElement('option');
+    o.value = s[0]; o.textContent = s[1];
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function () { go(sel.value); });
+}
+
+function go(id) {
+  $$('#nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.s === id); });
+  $$('main section').forEach(function (x) { x.classList.toggle('on', x.id === id); });
+  $('#msel').value = id;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- progress ---------- */
+var CKS = ['k1', 'k2', 'k3', 'k4', 'k5'];
+function progress() {
+  var n = CKS.filter(function (k) { return st.ck[k]; }).length;
+  $('#pbar').style.width = (n / 5 * 100) + '%';
+  $('#ptxt').textContent = n + ' of 5 done';
+  $('#mprog').textContent = n + '/5';
+}
+
+function wireChecks() {
+  CKS.forEach(function (k) {
+    var el = document.getElementById(k);
+    el.checked = !!st.ck[k];
+    el.addEventListener('change', function () { st.ck[k] = el.checked; save(); progress(); });
+  });
+  progress();
+}
+
+$('#reset').addEventListener('click', function () {
+  if (!confirm('Wipe all your answers, logged workflows and progress? This cannot be undone.')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+});
+
+/* ---------- workflow log ---------- */
+function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+function renderWf() {
+  var l = $('#wflist');
+  $('#wfn').textContent = st.wf.length;
+  $('#wfdone').style.display = st.wf.length >= 30 ? 'block' : 'none';
+  if (!st.wf.length) {
+    l.innerHTML = '<div class="empty">Nothing logged yet. Go and open your first template.</div>';
+    return;
+  }
+  l.innerHTML = st.wf.map(function (w, i) {
+    return '<div class="wf-row"><div class="n">' + (i + 1) + '</div><div class="b">' +
+      '<div>' + esc(w.a) + '</div>' +
+      '<div class="sub">Replaces: ' + esc(w.b) + (w.c ? ' &middot; ~' + esc(w.c) + ' hrs/week' : '') + '</div>' +
+      '<div class="cat">' + esc(w.d) + '</div></div>' +
+      '<button class="x" data-i="' + i + '" aria-label="Delete">&times;</button></div>';
+  }).join('');
+}
+
+function wireWf() {
+  $('#wfadd').addEventListener('click', function () {
+    var a = $('#wf1').value.trim();
+    if (!a) { $('#wf1').focus(); return; }
+    st.wf.push({
+      a: a,
+      b: $('#wf2').value.trim() || 'not noted',
+      c: $('#wf3').value.trim(),
+      d: $('#wf4').value
+    });
+    save(); renderWf();
+    ['#wf1', '#wf2', '#wf3'].forEach(function (s) { $(s).value = ''; });
+    $('#wf1').focus();
+  });
+  $('#wflist').addEventListener('click', function (e) {
+    var b = e.target.closest('.x');
+    if (!b) return;
+    st.wf.splice(parseInt(b.dataset.i, 10), 1);
+    save(); renderWf();
+  });
+  renderWf();
+}
+
+/* ---------- calculator ---------- */
+function gbp(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
+
+function calc() {
+  var v = function (id) { return parseFloat(document.getElementById(id).value) || 0; };
+  var salary = v('c1'), hrs = v('c2'), errs = v('c3'), mins = v('c4'), price = v('c5'), fee = v('c6');
+  var hourly = (salary * 1.3) / 1700;
+  var wage = hrs * 52 * hourly;
+  var errYr = errs * 12 * (mins / 60) * hourly;
+  var total = wage + errYr;
+  var saving = total * 0.7;
+  var annualFee = fee * 12;
+  var net = saving - annualFee;
+  var net1 = saving - price - annualFee;
+  var payback = net > 0 ? price / (net / 12) : 0;
+
+  var set = function (id, val) { document.getElementById(id).textContent = val; };
+  set('o1', '£' + hourly.toFixed(2));
+  set('o2', gbp(wage));
+  set('o3', gbp(errYr));
+  set('o4', gbp(total));
+  set('o5', gbp(saving));
+  set('o9', gbp(annualFee));
+  set('o8', gbp(net));
+  set('o6', (net > 0 && payback < 120) ? payback.toFixed(1) + ' months' : 'never');
+  set('o7', gbp(net1));
+
+  $('#o8').className = net > 0 ? 'hl' : 'bad';
+  $('#o6').className = (net > 0 && payback < 24) ? 'hl' : 'bad';
+
+  var w = $('#feewarn'), lb = $('#feewarnlb'), tx = $('#feewarntxt');
+  var ratio = saving > 0 ? annualFee / saving : 1;
+
+  if (saving <= 0) {
+    w.style.display = 'block';
+    lb.textContent = 'There is no deal here';
+    tx.textContent = 'This job costs them nothing worth saving. Walk away and find a bigger problem.';
+  } else if (total < 10000) {
+    w.style.display = 'block';
+    lb.textContent = 'This problem is too small';
+    tx.textContent = 'The whole problem is only worth ' + gbp(total) + ' a year. That cannot carry a consultancy fee. Look for problems worth £15,000 a year or more.';
+  } else if (ratio > 0.25) {
+    w.style.display = 'block';
+    lb.textContent = 'Your retainer is eating the deal';
+    var sug = Math.max(50, Math.round((saving * 0.2 / 12) / 25) * 25);
+    tx.textContent = 'Your retainer is ' + Math.round(ratio * 100) + '% of the annual saving. The client will work that out and the deal will die. Drop it to around ' + gbp(sug) + ' a month.';
+  } else if (payback > 18) {
+    w.style.display = 'block';
+    lb.textContent = 'Payback is too slow';
+    tx.textContent = 'A payback of ' + payback.toFixed(0) + ' months is a hard sell. Owners want their money back inside a year. Either lower your build fee or find a bigger problem.';
+  } else {
+    w.style.display = 'none';
+  }
+}
+
+function wireCalc() {
+  ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', calc);
+  });
+  calc();
+}
+
+/* ---------- exercises ---------- */
+var EX_TO_CK = { signs: 'k1', pitch: 'k5', menu: 'k3' };
+
+function verdictClass(text) {
+  var m = /VERDICT:\s*(Strong|Nearly there|Needs work)/i.exec(text || '');
+  if (!m) return null;
+  var v = m[1].toLowerCase();
+  if (v === 'strong') return 'strong';
+  if (v === 'nearly there') return 'nearly';
+  return 'needs';
+}
+
+function paintEx(el, key) {
+  var rec = st.ex[key] || {};
+  var ta = el.querySelector('textarea');
+  var fb = el.querySelector('.fb');
+  var stt = el.querySelector('.st');
+
+  if (rec.answer && !ta.value) ta.value = rec.answer;
+
+  if (rec.feedback) {
+    fb.style.display = 'block';
+    fb.textContent = rec.feedback;
+    fb.className = 'fb ' + (rec.cls || '');
+  }
+
+  if (rec.cls === 'strong') { stt.textContent = 'Passed'; stt.className = 'st pass'; }
+  else if (rec.cls === 'nearly') { stt.textContent = 'Nearly there'; stt.className = 'st'; }
+  else if (rec.cls === 'needs') { stt.textContent = 'Needs work'; stt.className = 'st'; }
+  else if (rec.answer) { stt.textContent = 'Saved'; stt.className = 'st'; }
+  else { stt.textContent = 'Not started'; stt.className = 'st'; }
+}
+
+function wireExercises() {
+  $$('.ex').forEach(function (el) {
+    var key = el.dataset.ex;
+    var ta = el.querySelector('textarea');
+    var fb = el.querySelector('.fb');
+    var markBtn = el.querySelector('.mark');
+    var saveBtn = el.querySelector('.save');
+    var savedTxt = el.querySelector('.saved');
+
+    paintEx(el, key);
+
+    var t;
+    ta.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        st.ex[key] = st.ex[key] || {};
+        st.ex[key].answer = ta.value;
+        save();
+      }, 600);
+    });
+
+    saveBtn.addEventListener('click', function () {
+      st.ex[key] = st.ex[key] || {};
+      st.ex[key].answer = ta.value;
+      save(); paintEx(el, key);
+      savedTxt.textContent = 'Saved';
+      setTimeout(function () { savedTxt.textContent = ''; }, 2000);
+    });
+
+    markBtn.addEventListener('click', function () {
+      var answer = ta.value.trim();
+      if (answer.length < 10) { ta.focus(); return; }
+
+      markBtn.disabled = true;
+      markBtn.textContent = 'Marking...';
+      fb.style.display = 'block';
+      fb.className = 'fb';
+      fb.textContent = 'Your mentor is reading it...';
+
+      fetch('/api/review', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ exercise: key, answer: answer })
+      }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        markBtn.disabled = false;
+        markBtn.textContent = 'Mark my answer';
+        if (!res.ok) {
+          fb.className = 'fb needs';
+          fb.textContent = (res.d && res.d.error) || 'Could not mark that. Try again.';
+          return;
+        }
+        var text = res.d.feedback || '';
+        var cls = verdictClass(text);
+        st.ex[key] = { answer: answer, feedback: text, cls: cls };
+
+        // a Strong verdict auto-ticks the matching checklist item
+        if (cls === 'strong' && EX_TO_CK[key]) {
+          st.ck[EX_TO_CK[key]] = true;
+          var box = document.getElementById(EX_TO_CK[key]);
+          if (box) box.checked = true;
+          progress();
+        }
+        save();
+        paintEx(el, key);
+      }).catch(function () {
+        markBtn.disabled = false;
+        markBtn.textContent = 'Mark my answer';
+        fb.className = 'fb needs';
+        fb.textContent = 'Could not reach the mentor. Check your connection and try again.';
+      });
+    });
+  });
+}
+
+/* ---------- mentor ---------- */
+var SUGGESTIONS = [
+  'Which niche should I actually pick?',
+  'How do I find 5 businesses to talk to?',
+  'Why can I not just start building?',
+  'Is £4,500 too much to charge?',
+  'What do I say in the first 30 seconds?'
+];
+
+var mbody = $('#mbody'), min = $('#min'), mentor = $('#mentor'), mbtn = $('#mbtn');
+var busy = false;
+
+function bubble(cls, text) {
+  var d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  var s = document.createElement('span');
+  s.textContent = text;
+  d.appendChild(s);
+  mbody.appendChild(d);
+  mbody.scrollTop = mbody.scrollHeight;
+  return s;
+}
+
+function renderChat() {
+  mbody.innerHTML = '';
+  if (!st.chat.length) {
+    bubble('a', 'I am your mentor for this course. I know the whole of Week 1 and the thinking behind it: the E-Myth, the Mom Test, the pricing, all of it.\n\nAsk me anything. If you think something in here is wrong, argue with me. That is worth far more than nodding along.');
+  } else {
+    st.chat.forEach(function (m) { bubble(m.role === 'user' ? 'u' : 'a', m.content); });
+  }
+}
+
+function renderSug() {
+  var s = $('#sug');
+  s.innerHTML = '';
+  SUGGESTIONS.forEach(function (q) {
+    var b = document.createElement('button');
+    b.textContent = q;
+    b.addEventListener('click', function () { ask(q); });
+    s.appendChild(b);
+  });
+}
+
+mbtn.addEventListener('click', function () {
+  mentor.classList.add('on');
+  mbtn.style.display = 'none';
+  if (window.innerWidth > 860) min.focus();
+});
+$('#mclose').addEventListener('click', function () {
+  mentor.classList.remove('on');
+  mbtn.style.display = 'flex';
+});
+$('#mclear').addEventListener('click', function () {
+  if (!confirm('Clear this conversation?')) return;
+  st.chat = []; save(); renderChat(); renderSug();
+});
+$('#msend').addEventListener('click', function () { ask(min.value); });
+min.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(min.value); });
+
+function progressLine() {
+  var done = CKS.filter(function (k) { return st.ck[k]; }).length;
+  var marked = Object.keys(st.ex).filter(function (k) { return st.ex[k].cls; });
+  var passed = marked.filter(function (k) { return st.ex[k].cls === 'strong'; });
+  return 'Workflows logged: ' + st.wf.length + ' of 30. Checklist: ' + done + ' of 5. ' +
+    'Exercises attempted: ' + marked.length + ' of 4, passed: ' + passed.length + '.';
+}
+
+function ask(q) {
+  q = (q || '').trim();
+  if (!q || busy) return;
+  busy = true;
+  min.value = '';
+  $('#sug').innerHTML = '';
+
+  st.chat.push({ role: 'user', content: q });
+  bubble('u', q);
+  save();
+
+  var out = bubble('a', '');
+  out.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+  var acc = '';
+  var first = true;
+
+  fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ messages: st.chat.slice(-16), progress: progressLine() })
+  }).then(function (r) {
+    if (!r.ok) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        throw new Error((d && d.error) || 'The mentor is not reachable.');
+      });
+    }
+    var reader = r.body.getReader();
+    var dec = new TextDecoder();
+    var buf = '';
+
+    function pump() {
+      return reader.read().then(function (res) {
+        if (res.done) return;
+        buf += dec.decode(res.value, { stream: true });
+        var lines = buf.split('\n');
+        buf = lines.pop();
+        lines.forEach(function (line) {
+          if (line.indexOf('data:') !== 0) return;
+          var p = line.slice(5).trim();
+          if (!p || p === '[DONE]') return;
+          try {
+            var e = JSON.parse(p);
+            if (e.t) {
+              if (first) { out.textContent = ''; first = false; }
+              acc += e.t;
+              out.textContent = acc;
+              mbody.scrollTop = mbody.scrollHeight;
+            }
+          } catch (_) {}
+        });
+        return pump();
+      });
+    }
+    return pump();
+  }).then(function () {
+    if (!acc) { out.textContent = 'No answer came back. Try rephrasing.'; }
+    else { st.chat.push({ role: 'assistant', content: acc }); save(); }
+    busy = false;
+    renderSug();
+  }).catch(function (err) {
+    out.parentElement.classList.add('err');
+    out.textContent = err.message || 'Could not reach the mentor.';
+    st.chat.pop(); // drop the unanswered user turn
+    save();
+    busy = false;
+    renderSug();
+  });
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  buildNav();
+  wireChecks();
+  wireWf();
+  wireCalc();
+  wireExercises();
+  renderChat();
+  renderSug();
+}
+
+})();
+</script>
+</body>
+</html>
